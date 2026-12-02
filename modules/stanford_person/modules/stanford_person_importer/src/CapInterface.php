@@ -14,12 +14,12 @@ interface CapInterface {
   /**
    * API url used for organization data.
    */
-  const API_URL = 'https://api.stanford.edu';
+  const API_URL = 'https://api.med.stanford.edu';
 
   /**
    * Authentication url.
    */
-  const AUTH_URL = 'https://authz.stanford.edu/oauth/token';
+  const AUTH_URL = 'https://authz.med.stanford.edu/oauth2/token';
 
   /**
    * Set the CAP Client ID.
