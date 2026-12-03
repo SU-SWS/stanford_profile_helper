@@ -1,6 +1,13 @@
 '$schema': 'https://git.drupalcode.org/project/drupal/-/raw/10.1.x/core/modules/sdc/src/metadata.schema.json'
 name: Brand Bar
 status: stable
+props:
+  type: object
+  properties:
+    external_link_text:
+      title: External link text
+      description: 'Optional markup appended to the Stanford University link, such as screen reader text.'
+      type: string
 slots:
   logo:
     title: Remove logo

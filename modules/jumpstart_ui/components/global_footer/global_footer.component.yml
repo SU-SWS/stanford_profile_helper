@@ -1,3 +1,14 @@
 '$schema': 'https://git.drupalcode.org/project/drupal/-/raw/10.1.x/core/modules/sdc/src/metadata.schema.json'
 name: Global Footer
 status: stable
+props:
+  type: object
+  properties:
+    modifier_class:
+      title: Modifier class
+      description: 'Additional CSS classes for the footer.'
+      type: string
+    external_link_text:
+      title: External link text
+      description: 'Optional markup appended to each external link, such as screen reader text.'
+      type: string

@@ -1,6 +1,13 @@
 '$schema': 'https://git.drupalcode.org/project/drupal/-/raw/10.1.x/core/modules/sdc/src/metadata.schema.json'
 name: Media
 description: 'Media element'
+props:
+  type: object
+  properties:
+    modifier_class:
+      title: Modifier class
+      description: 'Additional CSS classes for the media element.'
+      type: string
 slots:
   caption:
     title: 'Media caption text'
