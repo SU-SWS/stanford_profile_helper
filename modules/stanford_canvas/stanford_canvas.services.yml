@@ -1,0 +1,5 @@
+services:
+  stanford_canvas.route_subscriber:
+    class: Drupal\stanford_canvas\Routing\RouteSubscriber
+    tags:
+      - { name: event_subscriber }
