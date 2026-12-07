@@ -1,0 +1,12 @@
+name: 'Stanford Canvas'
+type: module
+description: 'Drupal Canvas page building for the decoupled front end.'
+core_version_requirement: ^11.3 || ^12
+package: Stanford
+version: 11.1.2
+dependencies:
+  - canvas:canvas
+  - canvas:canvas_headless
+  - drupal:filter
+  - menu_link:menu_link
+  - token:token

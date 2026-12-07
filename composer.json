@@ -106,6 +106,7 @@
     "autoload": {
         "psr-4": {
             "Drupal\\jumpstart_ui\\": "modules/jumpstart_ui/src",
+            "Drupal\\stanford_canvas\\": "modules/stanford_canvas/src",
             "Drupal\\stanford_events_importer\\": "modules/stanford_events/modules/stanford_events_importer/src",
             "Drupal\\stanford_intranet\\": "modules/stanford_intranet/src",
             "Drupal\\stanford_news\\": "modules/stanford_news/src",
