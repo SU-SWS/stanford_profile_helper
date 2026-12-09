@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\stanford_profile_helper\Hook;
 
 use Drupal\config_pages\ConfigPagesInterface;
+use Drupal\config_pages\Entity\ConfigPages;
 use Drupal\Core\Cache\Cache;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Installer\InstallerKernel;
@@ -56,6 +57,11 @@ class ConfigPagesHooks {
   #[Hook('config_pages_delete')]
   public function configPagesCrud(ConfigPagesInterface $configPage) {
     $configPage->addCacheTags(['config_pages:' . $configPage->bundle()]);
+    // ConfigPages::config() keeps a static map of type to entity ID. After an
+    // entity is created or deleted, that map can point at a deleted ID, and
+    // later loads by type in the same process return nothing (seen in drush
+    // and Codeception's long-running process).
+    ConfigPages::resetConfigCache();
   }
 
   /**
