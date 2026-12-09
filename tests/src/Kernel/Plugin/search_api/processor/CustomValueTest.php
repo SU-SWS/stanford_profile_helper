@@ -62,7 +62,7 @@ class CustomValueTest extends SearchApiCustomValueTest {
   /**
    * Preventing warning from the invalid "covers" annotation.
    */
-  public function testItemFieldExtraction() {
+  public function testItemFieldExtraction(): void {
     parent::testItemFieldExtraction();
 
     $node = $this->entities['node'];
