@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\stanford_decoupled\Plugin\GraphQL\SchemaExtension;
 
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\graphql\Attribute\SchemaExtension;
 use Drupal\graphql\GraphQL\ResolverBuilder;
 use Drupal\graphql\GraphQL\ResolverRegistryInterface;
 use Drupal\graphql_compose\Plugin\GraphQL\SchemaExtension\ResolverOnlySchemaExtensionPluginBase;
@@ -14,14 +16,13 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  * Layout Schema Extension.
  *
  * @codeCoverageIgnore
- *
- * @SchemaExtension(
- *   id = "stanford_citation_bibliography",
- *   name = "Stanford Decoupled Bibliography",
- *   description = @Translation("Layout entities"),
- *   schema = "graphql_compose",
- * )
  */
+#[SchemaExtension(
+  id: 'stanford_citation_bibliography',
+  name: 'Stanford Decoupled Bibliography',
+  schema: 'graphql_compose',
+  description: new TranslatableMarkup('Layout entities'),
+)]
 class CitationSchemaExtension extends ResolverOnlySchemaExtensionPluginBase {
 
   /**

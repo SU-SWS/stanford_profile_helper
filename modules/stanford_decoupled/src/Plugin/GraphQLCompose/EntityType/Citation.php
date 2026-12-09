@@ -4,23 +4,23 @@ declare(strict_types=1);
 
 namespace Drupal\stanford_decoupled\Plugin\GraphQLCompose\EntityType;
 
+use Drupal\graphql_compose\Attribute\EntityType;
 use Drupal\graphql_compose\Plugin\GraphQLCompose\GraphQLComposeEntityTypeBase;
 
 /**
  * {@inheritdoc}
- *
- * @GraphQLComposeEntityType(
- *   id = "citation",
- *   prefix = "Citation",
- *   base_fields = {
- *      "created" = {},
- *      "changed" = {},
- *      "title" = {
- *        "field_type" = "entity_label",
- *      }
- *    },
- * )
  */
+#[EntityType(
+  id: 'citation',
+  base_fields: [
+    'created' => [],
+    'changed' => [],
+    'title' => [
+      'field_type' => 'entity_label',
+    ],
+  ],
+  prefix: 'Citation',
+)]
 class Citation extends GraphQLComposeEntityTypeBase {
 
 }

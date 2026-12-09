@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\stanford_decoupled\Plugin\GraphQLCompose\SchemaType;
 
+use Drupal\graphql_compose\Attribute\SchemaType;
 use Drupal\graphql_compose\Plugin\GraphQLCompose\GraphQLComposeSchemaTypeBase;
 use GraphQL\Type\Definition\CustomScalarType;
 use GraphQL\Type\Definition\ObjectType;
@@ -13,11 +14,10 @@ use function Symfony\Component\String\u;
  * {@inheritDoc}
  *
  * @codeCoverageIgnore
- *
- * @GraphQLComposeSchemaType(
- *   id = "Bibliography"
- * )
  */
+#[SchemaType(
+  id: 'Bibliography',
+)]
 class Bibliography extends GraphQLComposeSchemaTypeBase {
 
   /**
