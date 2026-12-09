@@ -36,6 +36,7 @@
         }
     ],
     "conflict": {
+        "drupal/graphql": "<5.0.0-alpha3",
         "drupal/page_cache_query_ignore": "*",
         "drupal/search_api": "<1.41.0"
     },
