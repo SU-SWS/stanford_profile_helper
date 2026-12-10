@@ -1,5 +1,19 @@
 # Stanford Profile Helper
 
+11.2.0
+--------------------------------------------------------------------------------
+_Release Date: 2026-12-10_
+- Fix Mathjax filter override for mathjax 4.2 constructor change (#580)
+- Reset the config pages ID lookup and convert stanford_decoupled annotations to attributes (#579)
+- Updated method declaration
+- Fixed schema errors on a few SDC
+- Update cap api url (#577)
+- Fix phpcs and PHPStan findings and fail CI on them (#576)
+- Replace github actions tests with shared test runner (#575)
+- Restore state setting to pause decoupled revalidations (#574)
+- Added github actions for gitleaks scan (#573)
+- Update oauth to use the new, better library (#572)
+
 11.1.2
 --------------------------------------------------------------------------------
 _Release Date: 2026-10-27_
