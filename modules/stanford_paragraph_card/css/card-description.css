@@ -1,5 +1,5 @@
-.su-card .su-card__description--large,
-.su-card .su-card__description--large :is(p, li) {
+.su-card .su-card__contents .su-card__description--large,
+.su-card .su-card__contents .su-card__description--large :is(p, li) {
   font-size: 2.1rem;
   line-height: 1.5em;
 }

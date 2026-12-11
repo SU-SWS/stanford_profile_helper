@@ -86,6 +86,8 @@ class CardBehavior extends ParagraphsBehaviorBase {
    * {@inheritdoc}
    */
   public function view(array &$build, ParagraphInterface $paragraph, EntityViewDisplayInterface $display, $view_mode): void {
+    // The link style no longer alters the build. When it was set to "action",
+    // the DS card_button_label region was moved to the card_cta_label region.
     if ($paragraph->getBehaviorSetting('su_card_styles', 'description_text_size', 'small') === 'large' && isset($build['su_card_body'][0])) {
       // Some themes render the description item without its field wrapper.
       $build['su_card_body'][0] = [
