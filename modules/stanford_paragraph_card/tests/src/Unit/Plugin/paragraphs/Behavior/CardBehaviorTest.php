@@ -60,4 +60,44 @@ class CardBehaviorTest extends UnitTestCase {
     $behavior->view($build, $paragraph, $display, 'default');
   }
 
+  /**
+   * Test the default and saved description size in the form and output.
+   */
+  public function testDescriptionTextSize(): void {
+    $behavior = new CardBehavior([], 'su_card_styles', [], $this->createMock(EntityFieldManagerInterface::class));
+    $display = $this->createMock(EntityViewDisplayInterface::class);
+    $paragraph = $this->createMock(ParagraphInterface::class);
+    $paragraph->method('getBehaviorSetting')->willReturnCallback(
+      static fn ($plugin_id, $key, $default = NULL) => $default,
+    );
+
+    $form = [];
+    $form_state = new FormState();
+    $element = $behavior->buildBehaviorForm($paragraph, $form, $form_state);
+    $this->assertSame('small', $behavior->defaultConfiguration()['description_text_size']);
+    $this->assertSame('Description text size', (string) $element['description_text_size']['#title']);
+    $this->assertSame(['small' => 'Small', 'large' => 'Large'], array_map('strval', $element['description_text_size']['#options']));
+    $this->assertSame('small', $element['description_text_size']['#default_value']);
+
+    $description = ['#type' => 'processed_text', '#text' => '<p>Card description</p>'];
+    $build = ['su_card_body' => [$description]];
+    $behavior->view($build, $paragraph, $display, 'default');
+    $this->assertSame(['su_card_body' => [$description]], $build);
+
+    $paragraph = $this->createMock(ParagraphInterface::class);
+    $paragraph->method('getBehaviorSetting')->willReturnMap([
+      ['su_card_styles', 'description_text_size', 'small', 'large'],
+    ]);
+    $element = $behavior->buildBehaviorForm($paragraph, $form, $form_state);
+    $this->assertSame('large', $element['description_text_size']['#default_value']);
+    $behavior->view($build, $paragraph, $display, 'default');
+    $this->assertSame(['su-card__description--large'], $build['su_card_body'][0]['#attributes']['class']);
+    $this->assertSame(['stanford_paragraph_card/description_text_size'], $build['su_card_body'][0]['#attached']['library']);
+    $this->assertSame($description, $build['su_card_body'][0]['description']);
+
+    $build = [];
+    $behavior->view($build, $paragraph, $display, 'default');
+    $this->assertSame([], $build);
+  }
+
 }
