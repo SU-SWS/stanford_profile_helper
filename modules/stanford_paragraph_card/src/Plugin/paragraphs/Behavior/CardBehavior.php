@@ -35,6 +35,7 @@ class CardBehavior extends ParagraphsBehaviorBase {
       'heading' => 'h2',
       'hide_heading' => FALSE,
       'link_style' => NULL,
+      'description_text_size' => 'small',
     ];
   }
 
@@ -69,6 +70,15 @@ class CardBehavior extends ParagraphsBehaviorBase {
       ],
       '#default_value' => $paragraph->getBehaviorSetting('su_card_styles', 'link_style'),
     ];
+    $element['description_text_size'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Description text size'),
+      '#options' => [
+        'small' => $this->t('Small'),
+        'large' => $this->t('Large'),
+      ],
+      '#default_value' => $paragraph->getBehaviorSetting('su_card_styles', 'description_text_size', 'small'),
+    ];
     return $element;
   }
 
@@ -78,6 +88,15 @@ class CardBehavior extends ParagraphsBehaviorBase {
   public function view(array &$build, ParagraphInterface $paragraph, EntityViewDisplayInterface $display, $view_mode): void {
     // The link style no longer alters the build. When it was set to "action",
     // the DS card_button_label region was moved to the card_cta_label region.
+    if ($paragraph->getBehaviorSetting('su_card_styles', 'description_text_size', 'small') === 'large' && isset($build['su_card_body'][0])) {
+      // Some themes render the description item without its field wrapper.
+      $build['su_card_body'][0] = [
+        '#type' => 'container',
+        '#attributes' => ['class' => ['su-card__description--large']],
+        '#attached' => ['library' => ['stanford_paragraph_card/description_text_size']],
+        'description' => $build['su_card_body'][0],
+      ];
+    }
   }
 
 }
