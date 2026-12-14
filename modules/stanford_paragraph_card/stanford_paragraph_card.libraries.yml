@@ -1,0 +1,4 @@
+description_text_size:
+  css:
+    component:
+      css/card-description.css: {}
