@@ -1,5 +1,10 @@
 # Stanford Profile Helper
 
+11.2.1
+--------------------------------------------------------------------------------
+_Release Date: 2026-12-14_
+- Warn when a customized layout overrides the Layout Options selection (#583)
+
 11.2.0
 --------------------------------------------------------------------------------
 _Release Date: 2026-12-10_
