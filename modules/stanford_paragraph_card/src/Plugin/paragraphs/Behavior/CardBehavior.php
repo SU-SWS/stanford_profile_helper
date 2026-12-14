@@ -35,7 +35,7 @@ class CardBehavior extends ParagraphsBehaviorBase {
       'heading' => 'h2',
       'hide_heading' => FALSE,
       'link_style' => NULL,
-      'description_text_size' => 'small',
+      'description_text_size' => NULL,
     ];
   }
 
