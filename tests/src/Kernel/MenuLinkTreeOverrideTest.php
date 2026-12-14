@@ -9,6 +9,7 @@ use Drupal\node\Entity\Node;
 use Drupal\node\Entity\NodeType;
 use Drupal\stanford_profile_helper\MenuLinkTreeOverride;
 use Drupal\system\Entity\Menu;
+use Drupal\user\Entity\Role;
 use Drupal\user\RoleInterface;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\Attributes\Group;
@@ -44,7 +45,9 @@ class MenuLinkTreeOverrideTest extends KernelTestBase {
     $this->installEntitySchema('node');
     $this->installEntitySchema('menu_link_content');
     NodeType::create(['type' => 'page', 'name' => 'page'])->save();
-    user_role_grant_permissions(RoleInterface::ANONYMOUS_ID, ['access content']);
+    Role::create(['id' => RoleInterface::ANONYMOUS_ID, 'label' => 'Anonymous'])
+      ->grantPermission('access content')
+      ->save();
   }
 
   /**

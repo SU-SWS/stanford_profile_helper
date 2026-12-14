@@ -28,6 +28,7 @@ abstract class SuProfileHelperKernelTestBase extends KernelTestBase {
     'menu_link_content',
     'redirect',
     'text',
+    'filter',
     'field',
     'field_ui',
     'config_pages',

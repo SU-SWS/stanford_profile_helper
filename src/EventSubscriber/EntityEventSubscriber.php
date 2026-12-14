@@ -17,6 +17,13 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 class EntityEventSubscriber implements EventSubscriberInterface {
 
   /**
+   * Block ids of the taxonomy menus, once loaded.
+   *
+   * @var string[]|null
+   */
+  protected ?array $taxonomyMenuIds = NULL;
+
+  /**
    * {@inheritdoc}
    */
   public static function getSubscribedEvents(): array {
@@ -81,17 +88,17 @@ class EntityEventSubscriber implements EventSubscriberInterface {
    *   Menu id strings.
    */
   protected function getTaxonomyMenuIds(): array {
-    $menu_ids = &drupal_static(self::class . __METHOD__, []);
-    if ($menu_ids) {
-      return $menu_ids;
+    if (isset($this->taxonomyMenuIds)) {
+      return $this->taxonomyMenuIds;
     }
 
+    $this->taxonomyMenuIds = [];
     $tax_menus = $this->entityTypeManager->getStorage('taxonomy_menu')
       ->loadMultiple();
     foreach ($tax_menus as $menu) {
-      $menu_ids[] = 'system_menu_block:' . $menu->getMenu();
+      $this->taxonomyMenuIds[] = 'system_menu_block:' . $menu->getMenu();
     }
-    return $menu_ids;
+    return $this->taxonomyMenuIds;
   }
 
 }

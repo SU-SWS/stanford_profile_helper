@@ -98,7 +98,7 @@ class StanfordPolicySubscriberTest extends KernelTestBase {
     }
 
     Role::create(['id' => AccountInterface::ANONYMOUS_ROLE])->save();
-    user_role_grant_permissions(RoleInterface::ANONYMOUS_ID, ['access content']);
+    Role::load(RoleInterface::ANONYMOUS_ID)->grantPermission('access content')->save();
     NodeType::create(['type' => 'stanford_policy'])->save();
 
     \Drupal::configFactory()->getEditable('book.settings')

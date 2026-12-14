@@ -4,6 +4,7 @@ namespace Drupal\Tests\stanford_profile_helper\Kernel\Hook;
 
 use Drupal\Core\Entity\Entity\EntityFormDisplay;
 use Drupal\Core\Form\FormState;
+use Drupal\layout_builder\Section;
 use Drupal\stanford_profile_helper\Hook\FormHooks;
 use Drupal\taxonomy\Entity\Term;
 use Drupal\taxonomy\Entity\Vocabulary;
@@ -234,6 +235,64 @@ class FormHooksTest extends SuProfileHelperKernelTestBase {
 
     $this->assertEquals('News', $form['layout_selection']['widget']['#options']['_none']);
     $this->assertEquals('Variant', (string) $form['layout_selection']['widget']['#title']);
+  }
+
+  /**
+   * Layout selection warns when the node has a Layout Builder override.
+   */
+  public function testLayoutSelectionOverrideWarning() {
+    $this->enableModules(['layout_discovery', 'layout_builder']);
+    $entity_type_manager = $this->container->get('entity_type.manager');
+    $entity_type_manager->getStorage('node_type')
+      ->create(['type' => 'page', 'name' => 'Page'])
+      ->save();
+
+    $layout_field_storage = FieldStorageConfig::create([
+      'field_name' => 'layout_selection',
+      'entity_type' => 'node',
+      'type' => 'list_string',
+      'cardinality' => 1,
+      'settings' => ['allowed_values' => ['layout_1' => 'Layout 1']],
+    ]);
+    $layout_field_storage->save();
+    FieldConfig::create([
+      'field_storage' => $layout_field_storage,
+      'bundle' => 'page',
+    ])->save();
+
+    $override_field_storage = FieldStorageConfig::create([
+      'field_name' => 'layout_builder__layout',
+      'entity_type' => 'node',
+      'type' => 'layout_section',
+      'locked' => TRUE,
+    ]);
+    $override_field_storage->save();
+    FieldConfig::create([
+      'field_storage' => $override_field_storage,
+      'bundle' => 'page',
+    ])->save();
+
+    EntityFormDisplay::create([
+      'targetEntityType' => 'node',
+      'bundle' => 'page',
+      'mode' => 'default',
+      'status' => TRUE,
+    ])->setComponent('layout_selection', ['type' => 'options_select'])->save();
+
+    $node = $entity_type_manager->getStorage('node')->create([
+      'type' => 'page',
+      'title' => 'Test Page',
+    ]);
+    $node->save();
+
+    $form = \Drupal::service('entity.form_builder')->getForm($node);
+    $this->assertArrayNotHasKey('layout_override_warning', $form['layout_selection']);
+
+    $node->set('layout_builder__layout', [new Section('layout_onecol')])->save();
+    $form = \Drupal::service('entity.form_builder')->getForm($node);
+    $warning = $form['layout_selection']['layout_override_warning'];
+    $this->assertEquals('status_messages', $warning['#theme']);
+    $this->assertStringContainsString('customized layout', (string) $warning['#message_list']['warning'][0]['#markup']);
   }
 
 }

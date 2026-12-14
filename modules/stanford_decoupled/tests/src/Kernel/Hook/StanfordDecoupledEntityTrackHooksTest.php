@@ -36,6 +36,7 @@ class StanfordDecoupledEntityTrackHooksTest extends KernelTestBase {
     'user',
     'field',
     'text',
+    'filter',
     'node',
     'media',
     'image',

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\stanford_profile_helper\Hook;
 
 use Drupal\Core\Config\ConfigFactoryInterface;
+use Drupal\Core\Entity\FieldableEntityInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Link;
@@ -13,6 +14,7 @@ use Drupal\Core\Session\AccountProxyInterface;
 use Drupal\Core\State\StateInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\Core\Url;
+use Symfony\Component\Routing\Exception\RouteNotFoundException;
 
 /**
  * Form event subscriber.
@@ -20,6 +22,13 @@ use Drupal\Core\Url;
 class FormHooks {
 
   use StringTranslationTrait;
+
+  /**
+   * Layout Builder override field name.
+   *
+   * @see \Drupal\layout_builder\Plugin\SectionStorage\OverridesSectionStorage::FIELD_NAME
+   */
+  const LAYOUT_OVERRIDE_FIELD = 'layout_builder__layout';
 
   /**
    * Event subscriber constructor.
@@ -56,6 +65,55 @@ class FormHooks {
         unset($field_widget_complete_form['widget'][$delta]['view_options']['token_help']);
       }
     }
+
+    if ($items->getFieldDefinition()->getName() == 'layout_selection') {
+      $this->addLayoutOverrideWarning($field_widget_complete_form, $items->getEntity());
+    }
+  }
+
+  /**
+   * Warn the user when the entity's layout selection will have no effect.
+   *
+   * Once an entity has its own Layout Builder override, the override is
+   * rendered and the layout library selection is ignored.
+   *
+   * @param array $element
+   *   The layout_selection field widget complete form.
+   * @param \Drupal\Core\Entity\FieldableEntityInterface $entity
+   *   The entity being edited.
+   */
+  protected function addLayoutOverrideWarning(array &$element, FieldableEntityInterface $entity): void {
+    // News uses the layout selection as a display variant, which still
+    // applies when the layout is overridden.
+    if (
+      $entity->bundle() == 'stanford_news' ||
+      !$entity->hasField(self::LAYOUT_OVERRIDE_FIELD) ||
+      $entity->get(self::LAYOUT_OVERRIDE_FIELD)->isEmpty()
+    ) {
+      return;
+    }
+
+    $message = $this->t('This page has a customized layout, so the layout selected here will not be used.');
+    $revert = $this->t('To use one of these layouts, open the Layout tab and choose "Revert to defaults". This removes the layout customizations made to this page.');
+
+    if (!$entity->isNew()) {
+      try {
+        $url = Url::fromRoute("layout_builder.overrides.{$entity->getEntityTypeId()}.view", [$entity->getEntityTypeId() => $entity->id()]);
+        if ($url->access($this->currentUser)) {
+          $revert = $this->t('To use one of these layouts, open the <a href=":url">Layout</a> tab and choose "Revert to defaults". This removes the layout customizations made to this page.', [':url' => $url->toString()]);
+        }
+      }
+      catch (RouteNotFoundException) {
+        // Layout Builder overrides are not available for this bundle.
+      }
+    }
+
+    $element['layout_override_warning'] = [
+      '#theme' => 'status_messages',
+      '#message_list' => ['warning' => [['#markup' => $message . ' ' . $revert]]],
+      '#status_headings' => ['warning' => $this->t('Warning message')],
+      '#weight' => -100,
+    ];
   }
 
   /**
