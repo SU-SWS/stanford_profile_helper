@@ -73,11 +73,11 @@ class CardBehavior extends ParagraphsBehaviorBase {
     $element['description_text_size'] = [
       '#type' => 'select',
       '#title' => $this->t('Description text size'),
+      '#empty_option' => $this->t('Small'),
       '#options' => [
         'small' => $this->t('Small'),
-        'large' => $this->t('Large'),
       ],
-      '#default_value' => $paragraph->getBehaviorSetting('su_card_styles', 'description_text_size', 'small'),
+      '#default_value' => $paragraph->getBehaviorSetting('su_card_styles', 'description_text_size'),
     ];
     return $element;
   }
