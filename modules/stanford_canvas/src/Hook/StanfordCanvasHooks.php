@@ -9,6 +9,7 @@ use Drupal\canvas\Entity\ComponentInterface;
 use Drupal\canvas\Entity\Folder;
 use Drupal\canvas\Entity\JavaScriptComponent;
 use Drupal\canvas\Entity\Page;
+use Drupal\canvas\Hook\PageHooks;
 use Drupal\canvas\Plugin\Canvas\ComponentSource\JsComponent;
 use Drupal\canvas\PropShape\CandidateStorablePropShape;
 use Drupal\Core\Access\AccessResult;
@@ -18,6 +19,7 @@ use Drupal\Core\Entity\EntityTypeBundleInfoInterface;
 use Drupal\Core\Entity\Display\EntityFormDisplayInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Hook\Attribute\Hook;
+use Drupal\Core\Hook\Attribute\RemoveHook;
 use Drupal\Core\Menu\MenuLinkInterface;
 use Drupal\Core\Menu\MenuLinkManagerInterface;
 use Drupal\Core\Render\BubbleableMetadata;
@@ -26,7 +28,12 @@ use Drupal\Core\Utility\Token;
 
 /**
  * Hook implementations for Drupal Canvas.
+ *
+ * Canvas unchecks "Generate automatic URL alias" on every Canvas page save.
+ * Canvas pages have a Pathauto pattern, like basic pages, so let Pathauto
+ * decide: new pages get an automatic alias, and editors can uncheck it.
  */
+#[RemoveHook('canvas_page_presave', class: PageHooks::class, method: 'ensurePathautoSkipped')]
 class StanfordCanvasHooks {
 
   use StringTranslationTrait;
