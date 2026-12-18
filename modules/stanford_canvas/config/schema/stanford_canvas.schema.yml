@@ -1,0 +1,9 @@
+stanford_canvas.settings:
+  type: config_object
+  label: 'Stanford Canvas settings'
+  mapping:
+    frontend_folder:
+      type: label
+      label: 'Component library folder for the headless front end''s components'
+      constraints:
+        NotBlank: []
