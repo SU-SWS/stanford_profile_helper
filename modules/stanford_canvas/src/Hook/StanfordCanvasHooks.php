@@ -14,6 +14,7 @@ use Drupal\canvas\PropShape\CandidateStorablePropShape;
 use Drupal\Core\Access\AccessResult;
 use Drupal\Core\Access\AccessResultInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
+use Drupal\Core\Entity\EntityTypeBundleInfoInterface;
 use Drupal\Core\Entity\Display\EntityFormDisplayInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Hook\Attribute\Hook;
@@ -50,42 +51,44 @@ class StanfordCanvasHooks {
     protected MenuLinkManagerInterface $menuLinkManager,
     protected Token $token,
     protected ConfigFactoryInterface $configFactory,
+    protected EntityTypeBundleInfoInterface $bundleInfo,
   ) {}
-
-  /**
-   * Component library folder for the headless front end's components.
-   */
-  const FRONTEND_FOLDER = 'Stanford';
-
-  /**
-   * Entity fields for the front end's content entity reference props.
-   *
-   * Keyed by component machine name, then prop name. These repeat the
-   * `dataDependencies` in each component's component.yml: Canvas's headless
-   * sync doesn't read them from the front end yet, only from the stored
-   * component, so a new component with a content entity reference prop fails
-   * validation without them.
-   */
-  const ENTITY_FIELDS = [
-    'teaser' => [
-      'items' => ['ℹ︎␜entity:node:stanford_course|stanford_event|stanford_event_series|stanford_media|stanford_news|stanford_opportunity|stanford_page|stanford_person|stanford_policy|stanford_publication␝title␞␟value'],
-    ],
-  ];
 
   /**
    * Implements hook_ENTITY_TYPE_create() for Canvas code components.
    *
+   * A content entity reference prop needs `dataDependencies.entityFields` to
+   * tell Canvas which entities it references. Headless front ends declare
+   * them in each component's component.yml, but the front end SDK doesn't send
+   * them to Drupal and Canvas's headless sync doesn't read them, so a new
+   * component with such a prop fails validation. Default each such prop to
+   * the title of any node. The front end gets each reference's url and title,
+   * and loads anything else it needs itself.
+   *
    * The headless sync validates a newly created component before it saves or
-   * updates the stored one, so supply its entity fields here.
+   * updates the stored one, so this runs on create, and again on save for a
+   * stored component that has none.
    */
   #[Hook('js_component_create')]
+  #[Hook('js_component_presave')]
   public function jsComponentCreate(JavaScriptComponent $js_component): void {
     if (!$js_component->isExternal() || $js_component->get('dataDependencies')) {
       return;
     }
-    if ($entity_fields = self::ENTITY_FIELDS[$js_component->id()] ?? NULL) {
-      $js_component->set('dataDependencies', ['entityFields' => $entity_fields]);
+    $props = array_keys($js_component->getContentEntityReferenceProps());
+    $bundles = array_keys($this->bundleInfo->getBundleInfo('node'));
+    if (!$props || !$bundles) {
+      return;
     }
+    sort($bundles);
+    // An entity field expression: the `value` of the `title` field of the
+    // referenced node. It references every bundle, and the storable prop shape
+    // alter below widens the field to every bundle too.
+    // @see \Drupal\canvas\PropExpressions\StructuredData\FieldPropExpression::__toString()
+    $expression = 'ℹ︎␜entity:node:' . implode('|', $bundles) . '␝title␞␟value';
+    $js_component->set('dataDependencies', [
+      'entityFields' => array_fill_keys($props, [$expression]),
+    ]);
   }
 
   /**
@@ -96,15 +99,25 @@ class StanfordCanvasHooks {
    * the front end's components into their own folder instead. Updates count
    * too: the sync can turn an existing component of the same name into the
    * front end's.
+   *
+   * Components saved by a config import or an install from existing config
+   * are skipped: their folder is part of the same import, and creating one
+   * here would duplicate it.
    */
   #[Hook('component_insert')]
   #[Hook('component_update')]
   public function componentInsert(ComponentInterface $component): void {
+    if ($component->isSyncing()) {
+      return;
+    }
     $this->moveToFrontendFolder($component);
   }
 
   /**
    * Moves a headless front end's component into the front end folder.
+   *
+   * The folder name is the site's `stanford_canvas.settings:frontend_folder`,
+   * so each site can name the folder after the front end it uses.
    *
    * @param \Drupal\canvas\Entity\ComponentInterface $component
    *   Canvas component.
@@ -118,14 +131,15 @@ class StanfordCanvasHooks {
       return;
     }
 
+    $folder_name = $this->configFactory->get('stanford_canvas.settings')->get('frontend_folder') ?: 'Components';
     $current = Folder::loadByItemAndConfigEntityTypeId($component->id(), Component::ENTITY_TYPE_ID);
-    if ($current?->label() === self::FRONTEND_FOLDER) {
+    if ($current?->label() === $folder_name) {
       return;
     }
     $current?->removeItem($component->id())->save();
 
-    $folder = Folder::loadByNameAndConfigEntityTypeId(self::FRONTEND_FOLDER, Component::ENTITY_TYPE_ID) ?? Folder::create([
-      'name' => self::FRONTEND_FOLDER,
+    $folder = Folder::loadByNameAndConfigEntityTypeId($folder_name, Component::ENTITY_TYPE_ID) ?? Folder::create([
+      'name' => $folder_name,
       'weight' => -10,
       'status' => TRUE,
       'configEntityTypeId' => Component::ENTITY_TYPE_ID,
